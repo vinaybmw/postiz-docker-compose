@@ -1,6 +1,15 @@
 services:
   postiz:
-    image: ghcr.io/gitroomhq/postiz-app:latest
+    # BODIQO overlay of ghcr.io/gitroomhq/postiz-app (pinned) with boot wrapper,
+    # real healthcheck and LinkedIn personal-lite scopes. See Dockerfile.postiz.
+    build:
+      context: .
+      dockerfile: Dockerfile.postiz
+      args:
+        POSTIZ_BASE_IMAGE: 'ghcr.io/gitroomhq/postiz-app:v2.23.0'
+        APPLY_LINKEDIN_PERSONAL_LITE: 'true'
+    image: 'bodiqo/postiz-app:v2.23.0-bodiqo1'
+    pull_policy: build
     restart: always
 
     environment:
@@ -14,6 +23,7 @@ services:
       REDIS_URL: 'redis://postiz-redis:6379'
       BACKEND_INTERNAL_URL: 'http://localhost:3000'
       TEMPORAL_ADDRESS: 'temporal:7233'
+      TEMPORAL_NAMESPACE: 'default'
 
       IS_GENERAL: 'true'
       DISABLE_REGISTRATION: 'true'
@@ -81,6 +91,13 @@ services:
 
       NX_ADD_PLUGINS: 'false'
 
+      # Boot wrapper tuning (defaults shown). WATCHDOG_ENABLED=false disables self-restart.
+      BOOT_WAIT_TIMEOUT_SEC: '600'
+      WATCHDOG_ENABLED: 'true'
+      WATCHDOG_GRACE_SEC: '480'
+      WATCHDOG_INTERVAL_SEC: '20'
+      WATCHDOG_MAX_FAILS: '6'
+
     volumes:
       - postiz-config:/config/
       - postiz-uploads:/uploads/
@@ -93,16 +110,20 @@ services:
       - temporal-network
       - coolify
 
+    labels:
+      # Container sits on 3 networks; pin Traefik to the one it shares with the proxy.
+      - traefik.docker.network=coolify
+
     healthcheck:
       test:
         - CMD
         - node
-        - '-e'
-        - "const r=require('http').get('http://localhost:5000/',res=>process.exit(res.statusCode<500?0:1));r.on('error',()=>process.exit(1));r.setTimeout(4000,()=>{r.destroy();process.exit(1)})"
+        - /opt/bodiqo/postiz-healthcheck.cjs
       interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 120s
+      timeout: 15s
+      retries: 3
+      start_period: 480s
+      start_interval: 5s
 
     depends_on:
       postiz-postgres:
@@ -110,7 +131,7 @@ services:
       postiz-redis:
         condition: service_healthy
       temporal:
-        condition: service_started
+        condition: service_healthy
 
   postiz-postgres:
     image: postgres:17-alpine
@@ -239,6 +260,25 @@ services:
     expose:
       - '7233'
 
+    # Healthy only when the frontend gRPC answers AND auto-setup has registered
+    # the default namespace (auto-setup does that in the background after start).
+    healthcheck:
+      test:
+        - CMD
+        - temporal
+        - operator
+        - namespace
+        - describe
+        - '--namespace'
+        - default
+        - '--address'
+        - 'temporal:7233'
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 240s
+      start_interval: 5s
+
   temporal-admin-tools:
     image: temporalio/admin-tools:1.28.1-tctl-1.18.4-cli-1.4.1
     restart: on-failure
@@ -255,7 +295,7 @@ services:
 
     depends_on:
       temporal:
-        condition: service_started
+        condition: service_healthy
 
   temporal-ui:
     image: temporalio/ui:2.34.0
@@ -284,7 +324,7 @@ services:
 
     depends_on:
       temporal:
-        condition: service_started
+        condition: service_healthy
 
 volumes:
   postgres-volume:

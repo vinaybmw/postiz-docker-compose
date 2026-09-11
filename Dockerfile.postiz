@@ -1,0 +1,18 @@
+# BODIQO overlay on the official multi-arch Postiz image.
+# Built by Coolify on the server itself (native linux/arm64); no source build, no registry.
+# Pin the base to an exact release: every Postiz boot runs `prisma db push --accept-data-loss`,
+# so an unplanned version jump can change the database schema.
+ARG POSTIZ_BASE_IMAGE=ghcr.io/gitroomhq/postiz-app:v2.23.0
+FROM ${POSTIZ_BASE_IMAGE}
+
+ARG APPLY_LINKEDIN_PERSONAL_LITE=true
+
+COPY bodiqo/ /opt/bodiqo/
+
+RUN if [ "$APPLY_LINKEDIN_PERSONAL_LITE" = "true" ]; then node /opt/bodiqo/linkedin-personal-lite.cjs /app; fi \
+ && node --check /opt/bodiqo/postiz-boot.cjs \
+ && node --check /opt/bodiqo/postiz-healthcheck.cjs
+
+# Replaces the stock CMD ["sh","-c","nginx && pnpm run pm2"]; the wrapper runs that same
+# command after Postgres/Redis/Temporal are ready, then watches :3000 and :4200.
+CMD ["node", "/opt/bodiqo/postiz-boot.cjs"]
