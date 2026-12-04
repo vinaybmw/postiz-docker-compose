@@ -6,9 +6,9 @@ services:
       context: .
       dockerfile: Dockerfile.postiz
       args:
-        POSTIZ_BASE_IMAGE: 'ghcr.io/gitroomhq/postiz-app:v2.23.0'
+        POSTIZ_BASE_IMAGE: 'ghcr.io/gitroomhq/postiz-app:v2.26.1'
         APPLY_LINKEDIN_PERSONAL_LITE: 'true'
-    image: 'bodiqo/postiz-app:v2.23.0-bodiqo1'
+    image: 'bodiqo/postiz-app:v2.26.1-bodiqo1'
     pull_policy: build
     restart: always
 
@@ -39,8 +39,8 @@ services:
       LINKEDIN_CLIENT_ID: '${LINKEDIN_CLIENT_ID}'
       LINKEDIN_CLIENT_SECRET: '${LINKEDIN_CLIENT_SECRET}'
 
-      REDDIT_CLIENT_ID: ''
-      REDDIT_CLIENT_SECRET: ''
+      REDDIT_CLIENT_ID: '${REDDIT_CLIENT_ID:-}'
+      REDDIT_CLIENT_SECRET: '${REDDIT_CLIENT_SECRET:-}'
 
       GITHUB_CLIENT_ID: ''
       GITHUB_CLIENT_SECRET: ''
@@ -48,14 +48,17 @@ services:
       BEEHIIVE_API_KEY: ''
       BEEHIIVE_PUBLICATION_ID: ''
 
-      THREADS_APP_ID: ''
-      THREADS_APP_SECRET: ''
+      THREADS_APP_ID: '${THREADS_APP_ID:-}'
+      THREADS_APP_SECRET: '${THREADS_APP_SECRET:-}'
 
-      FACEBOOK_APP_ID: ''
-      FACEBOOK_APP_SECRET: ''
+      FACEBOOK_APP_ID: '${FACEBOOK_APP_ID:-}'
+      FACEBOOK_APP_SECRET: '${FACEBOOK_APP_SECRET:-}'
 
-      YOUTUBE_CLIENT_ID: ''
-      YOUTUBE_CLIENT_SECRET: ''
+      INSTAGRAM_APP_ID: '${INSTAGRAM_APP_ID:-}'
+      INSTAGRAM_APP_SECRET: '${INSTAGRAM_APP_SECRET:-}'
+
+      YOUTUBE_CLIENT_ID: '${YOUTUBE_CLIENT_ID:-}'
+      YOUTUBE_CLIENT_SECRET: '${YOUTUBE_CLIENT_SECRET:-}'
 
       TIKTOK_CLIENT_ID: ''
       TIKTOK_CLIENT_SECRET: ''

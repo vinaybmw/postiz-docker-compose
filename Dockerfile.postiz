@@ -2,7 +2,7 @@
 # Built by Coolify on the server itself (native linux/arm64); no source build, no registry.
 # Pin the base to an exact release: every Postiz boot runs `prisma db push --accept-data-loss`,
 # so an unplanned version jump can change the database schema.
-ARG POSTIZ_BASE_IMAGE=ghcr.io/gitroomhq/postiz-app:v2.23.0
+ARG POSTIZ_BASE_IMAGE=ghcr.io/gitroomhq/postiz-app:v2.26.1
 FROM ${POSTIZ_BASE_IMAGE}
 
 ARG APPLY_LINKEDIN_PERSONAL_LITE=true
