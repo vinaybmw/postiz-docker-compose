@@ -59,3 +59,20 @@ Configure OAuth values only in Coolify runtime settings, never in Git. Empty opt
 - **Review status:** Meta lists the Standalone scopes as Ready for testing. Production access for accounts outside app roles requires Meta advanced access/review. Configured OAuth scopes do not by themselves mean Postiz implements a DM inbox, comment moderation UI, or webhook handling; verify each Postiz feature before relying on it.
 
 LinkedIn Pages use a separate Community Management app from LinkedIn Personal. Page OAuth uses its own client variables and organization scopes; Personal-only Share scopes stay on the existing Personal app. Community Management product approval is required. Verify real authorization, drafts, media settings and publishing before claiming completion.
+
+## v2.26.1 publishing and API capability boundaries
+
+Provider behavior below was checked against the official Postiz `v2.26.1` tag. OAuth scopes and provider methods describe code support; they do not prove account approval, consent, or successful publication.
+
+| Capability | Provider behavior | Boundary |
+|---|---|---|
+| Channel discovery | `GET /public/v1/integrations` returns integration ID, provider, profile, and customer/group mapping. | No integration inventory is embedded in Git; callers must query with their own API key. |
+| Media, drafts, and schedules | Public API supports media upload/list/status, draft creation, post creation with a schedule time, and post status changes. | Public API uses one schedule time per request. Existing deployment UI upload/draft persistence was verified; no public post was used for validation. |
+| Analytics | API has channel and post analytics reads. Providers expose analytics only where implemented. | A route does not guarantee that a connected account has metrics available. |
+| Instagram Reels and Trial Reels | Shared Facebook Login and Standalone providers support the Trial Reel setting for one MP4 video; shared provider sends `trial_params`. Reel cover can be chosen at publish using a cover URL or thumbnail timestamp. | Instagram account must be eligible for Trial Reels. Meta may reject unsupported accounts or account limits. |
+| YouTube thumbnails | YouTube provider calls `thumbnails.set` after the video upload finishes. | Custom thumbnails require a phone-verified YouTube channel. Postiz public API has no published-post content-edit endpoint for invoking a thumbnail change on existing content. |
+| LinkedIn documents/carousels | Provider supports PDF document posts and image carousels; image carousel content can be converted to a PDF. | Company Page publishing still requires organization-level LinkedIn product access and authorization. |
+| Comments and messaging | Facebook and Instagram providers define automation actions for comment replies and private replies/DMs to commenters. | These are automation actions, not a general inbox. Public API exposes no comment or messaging endpoints; granted Meta scopes alone do not create inbox functionality. |
+| Threads | Provider supports publishing, replies, and insights. | No Threads inbox/DM endpoint is exposed by the public API. |
+
+Postiz public API exposes settings and attachment updates, but not an edit endpoint for published post text or a documented post-publish cover/thumbnail editor. Existing public content was not modified during capability verification.
