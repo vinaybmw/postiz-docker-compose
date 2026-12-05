@@ -1,13 +1,14 @@
 services:
   postiz:
     # BODIQO overlay of ghcr.io/gitroomhq/postiz-app (pinned) with boot wrapper,
-    # real healthcheck and LinkedIn personal-lite scopes. See Dockerfile.postiz.
+    # real healthcheck and isolated LinkedIn Personal/Page OAuth clients. See Dockerfile.postiz.
     build:
       context: .
       dockerfile: Dockerfile.postiz
       args:
         POSTIZ_BASE_IMAGE: 'ghcr.io/gitroomhq/postiz-app:v2.26.1'
         APPLY_LINKEDIN_PERSONAL_LITE: 'true'
+        APPLY_LINKEDIN_PAGE_APP: 'true'
     image: 'bodiqo/postiz-app:v2.26.1-bodiqo1'
     pull_policy: build
     restart: always
@@ -38,6 +39,8 @@ services:
 
       LINKEDIN_CLIENT_ID: '${LINKEDIN_CLIENT_ID}'
       LINKEDIN_CLIENT_SECRET: '${LINKEDIN_CLIENT_SECRET}'
+      LINKEDIN_PAGE_CLIENT_ID: '${LINKEDIN_PAGE_CLIENT_ID:-}'
+      LINKEDIN_PAGE_CLIENT_SECRET: '${LINKEDIN_PAGE_CLIENT_SECRET:-}'
 
       REDDIT_CLIENT_ID: '${REDDIT_CLIENT_ID:-}'
       REDDIT_CLIENT_SECRET: '${REDDIT_CLIENT_SECRET:-}'

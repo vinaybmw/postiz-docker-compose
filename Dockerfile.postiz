@@ -6,10 +6,12 @@ ARG POSTIZ_BASE_IMAGE=ghcr.io/gitroomhq/postiz-app:v2.26.1
 FROM ${POSTIZ_BASE_IMAGE}
 
 ARG APPLY_LINKEDIN_PERSONAL_LITE=true
+ARG APPLY_LINKEDIN_PAGE_APP=true
 
 COPY bodiqo/ /opt/bodiqo/
 
 RUN if [ "$APPLY_LINKEDIN_PERSONAL_LITE" = "true" ]; then node /opt/bodiqo/linkedin-personal-lite.cjs /app; fi \
+ && if [ "$APPLY_LINKEDIN_PAGE_APP" = "true" ]; then node /opt/bodiqo/linkedin-page-app.cjs /app; fi \
  && node --check /opt/bodiqo/postiz-boot.cjs \
  && node --check /opt/bodiqo/postiz-healthcheck.cjs
 
