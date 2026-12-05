@@ -51,6 +51,10 @@ Configure OAuth values only in Coolify runtime settings, never in Git. Empty opt
 | YouTube | https://postiz.bodiqo.com/integrations/social/youtube | YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET |
 | Reddit | https://postiz.bodiqo.com/integrations/social/reddit | REDDIT_CLIENT_ID / REDDIT_CLIENT_SECRET |
 
+### Threads app setup
+
+The Meta app must include the Threads API use case. Instagram Tester is a separate role and does not authorize Threads OAuth. For development-mode testing, add each Threads profile as a **Threads Tester** in App roles and have that profile accept the invite in Threads **Website permissions** (`https://www.threads.com/settings/account`). Otherwise Meta can return error `1349245` (“The user has not accepted the invite to test the app”). See [Meta Threads API setup](https://developers.facebook.com/documentation/threads/get-started).
+
 ## Instagram account types and API access
 
 - **Facebook Login:** supports Instagram professional accounts linked to a Facebook Page. Configured scopes cover profile/media access, publishing, comment moderation, insights, and Direct messages; the Meta app also needs the corresponding Page access.
