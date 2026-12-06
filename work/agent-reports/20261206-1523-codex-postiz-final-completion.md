@@ -6,14 +6,14 @@
 
 ## Threads callback diagnosis
 
-- Production runtime uses Threads App ID 4642930025975524 and FRONTEND_URL https://postiz.bodiqo.com. THREADS_APP_SECRET is set; its value was not displayed.
+- At the failed callback attempt, production used Threads App ID 4642930025975524 and FRONTEND_URL https://postiz.bodiqo.com. THREADS_APP_SECRET was set; its value was not displayed.
 - The OAuth callback page returned HTTP 200. Postiz then returned HTTP 409 from social-connect/threads. Meta token exchange reported OAuth error 101, Invalid client_secret. The outbound Meta HTTP status was not retained in the sanitized backend logs.
-- Root cause: the configured THREADS_APP_SECRET is not accepted for active Threads App ID 4642930025975524. Meta did not issue a token. Granted permissions and account eligibility cannot be verified until exchange succeeds. Since token exchange was reached, the callback path and OAuth state are not the failing stage.
+- Root cause at that attempt: the configured THREADS_APP_SECRET was not accepted for active Threads App ID 4642930025975524. Meta did not issue a token. Granted permissions and account eligibility cannot be verified until exchange succeeds. Since token exchange was reached, the callback path and OAuth state were not the failing stage.
 - Meta Threads callback is saved as https://postiz.bodiqo.com/integrations/social/threads. Postiz requested threads_basic, threads_content_publish, threads_manage_replies, and threads_manage_insights. Granted scopes were not returned.
 - Upstream v2.26.1 and current main both use THREADS_APP_ID for OAuth and the same ID with THREADS_APP_SECRET for exchange. Meta docs specify a separate Threads App ID/secret pair. The parent App ID 980590060876142 is not the Threads provider client ID; its Threads App ID is 4642930025975524.
 - The v2.26.1 Threads error handler logs raw Meta response bodies. No raw logs, token, code, or secret value was copied into this report.
-- Coolify has an unsaved form value from an earlier attempt that changed THREADS_APP_ID to the parent ID. Runtime remains 4642930025975524; discard that unsaved form change before saving any environment updates.
-- Manual credential entry remains: in the existing Coolify app, replace only THREADS_APP_SECRET with the secret adjacent to Threads App ID 4642930025975524 in the existing Meta app. Do not send secret in chat. Redeploy only after correcting the Coolify repository source, which currently produced a duplicated GitHub URL and failed before build. Production container remains healthy on v2.26.1.
+- Follow-up after the user saved environment changes and redeployed: the new Postiz container is healthy, but runtime now has parent App ID 980590060876142 and THREADS_APP_SECRET is set. No OAuth retry has occurred since this redeploy. The parent ID is wrong for the Threads provider; restore THREADS_APP_ID=4642930025975524 and the secret paired with that Threads ID.
+- The user saved an updated secret and redeployed, but the active pair is not verified. Set THREADS_APP_ID=4642930025975524 and THREADS_APP_SECRET to the secret paired with that Threads ID in the existing Meta app. A previous Coolify source fetch failed; the latest redeploy succeeded and is healthy.
 - No Threads integration was added. After secret and deployment repair, connect BODIQO, Muscle Manual, and Deadvarnish through Postiz OAuth.
 
 ## Channels and approvals
@@ -37,5 +37,6 @@
 
 - git pull --ff-only: up to date.
 - git diff --check: passed.
-- Live CLI/API checks above passed. No build or automated tests were run; no application code or production environment was changed.
-- Final branch/worktree state: main, clean, pushed to origin/main. LinkedIn and Reddit external approvals and Threads secret entry remain pending.
+- Live CLI/API checks above passed. No build or automated tests were run. No application code was changed. The user changed production environment values and redeployed between checks.
+- Follow-up live check: nine existing channels remain; no Threads channel is connected. LinkedIn and Reddit external approvals remain pending. The Threads variables need correction to the matching Threads-specific pair.
+- Final branch/worktree state after this follow-up commit: main, clean, pushed to origin/main.
