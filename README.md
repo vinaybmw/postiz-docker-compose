@@ -53,7 +53,7 @@ Configure OAuth values only in Coolify runtime settings, never in Git. Empty opt
 
 ### Threads app setup
 
-The Meta app must include the Threads API use case. Instagram Tester is a separate role and does not authorize Threads OAuth. For development-mode testing, add each Threads profile as a **Threads Tester** in App roles and have that profile accept the invite in Threads **Website permissions** (`https://www.threads.com/settings/account`). Otherwise Meta can return error `1349245` (“The user has not accepted the invite to test the app”). See [Meta Threads API setup](https://developers.facebook.com/documentation/threads/get-started).
+Configure `THREADS_APP_ID` and `THREADS_APP_SECRET` as a matching pair for the Meta app that contains the Threads API use case, requested permissions, and tester roles. A tester invite accepted on another Meta app does not authorize this app; a mismatched app ID can still produce error `1349245`. Instagram Tester is a separate role and does not authorize Threads OAuth. For development-mode testing, add each Threads profile as a **Threads Tester** in App roles and accept its invite from that profile’s Threads **Website permissions** (`https://www.threads.com/settings/account`). Then authorize the app through Postiz OAuth. See [Meta Threads API setup](https://developers.facebook.com/documentation/threads/get-started).
 
 ## Instagram account types and API access
 
