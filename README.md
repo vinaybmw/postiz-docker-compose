@@ -87,9 +87,9 @@ Reddit emailed the BODIQO support address on 2026-12-05 confirming receipt of th
 
 ## Official CLI and MCP publishing access
 
-The official Postiz CLI package `postiz@2.1.0` is installed globally on the founder’s Windows account. `POSTIZ_API_URL` is set in that user environment to `https://postiz.bodiqo.com/api`. `POSTIZ_API_KEY` is not set there yet, so CLI requests are not authenticated. The self-hosted MCP endpoint is `https://postiz.bodiqo.com/api/mcp`; a read-only unauthenticated request returns `Missing Authorization header`, confirming that the route is reachable.
+The official Postiz CLI package `postiz@2.1.0` is installed globally on the founder’s Windows account. `POSTIZ_API_URL` is set in that user environment to `https://postiz.bodiqo.com/api`. On 2026-12-06, the founder entered the existing key through `work/configure-postiz-api-key.ps1`; the official CLI authenticated successfully and `postiz integrations:list` returned nine enabled channels. The self-hosted MCP endpoint is `https://postiz.bodiqo.com/api/mcp`; a read-only unauthenticated request previously confirmed that the route is reachable.
 
-Codex has the official streamable-HTTP MCP server configured at that endpoint with `POSTIZ_API_KEY` as its bearer-token environment variable. The API key is not stored in the Codex config. To activate CLI and MCP, use the existing key from Postiz Settings → Developers → Public API; do not generate a replacement. Run `work/configure-postiz-api-key.ps1` in PowerShell to enter the key without echoing it or placing it in shell history. Restart Codex after that so its server process inherits the user environment.
+Codex has the official streamable-HTTP MCP server configured at that endpoint with `POSTIZ_API_KEY` as its bearer-token environment variable. The API key is not stored in the Codex config. Restart Codex so its MCP process inherits the updated user environment, then verify MCP tool discovery. Do not generate or share a replacement key.
 
 The [official CLI](https://docs.postiz.com/cli/introduction) supports channel discovery, provider settings schemas, media upload, drafts, scheduling, analytics, and JSON output. `postiz upload <file>` accepts one file per call; batch uploads mean repeating that command. A post can carry multiple uploaded media URLs with `-m`, and captions use `-c`. Use `postiz integrations:settings <id>` to obtain each channel’s settings schema before setting provider-specific options. The CLI’s `posts:create` requires an ISO-8601 `-s` date even for `-t draft`.
 
@@ -101,7 +101,7 @@ Reusable agent workflow:
 4. Review the draft in Postiz. Schedule only after approval using the same command with `-t schedule` and the approved UTC time. Immediate publishing requires separate explicit approval; never use a public test post.
 5. Read channel or post results with `postiz analytics:platform <integration-id> -d 7` or `postiz analytics:post <post-id>` where the provider supplies metrics.
 
-The [official MCP](https://docs.postiz.com/mcp/introduction) documents integration discovery/schema, media, draft/schedule/publish, and analytics tools. Its tool inventory has not yet been authenticated against this deployment because `POSTIZ_API_KEY` is absent. MCP cannot read/reply to comments or manage DMs. The official CLI currently exposes one-file upload and has no `media:status` command in `postiz@2.1.0`; use Postiz’s media library/UI to confirm processing if needed. No public upload, draft, schedule, or post was created during this verification.
+The [official MCP](https://docs.postiz.com/mcp/introduction) documents integration discovery/schema, media, draft/schedule/publish, and analytics tools. The Postiz API key is valid; verify MCP tool discovery after restarting Codex, whose current process predates the updated user environment. MCP cannot read/reply to comments or manage DMs. The official CLI currently exposes one-file upload and has no `media:status` command in `postiz@2.1.0`; use Postiz’s media library/UI to confirm processing if needed. No public upload, draft, schedule, or post was created during this verification.
 
 ## v2.26.1 publishing and API capability boundaries
 
