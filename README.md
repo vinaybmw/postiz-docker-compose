@@ -53,7 +53,11 @@ Configure OAuth values only in Coolify runtime settings, never in Git. Empty opt
 
 ### Threads app setup
 
-Configure `THREADS_APP_ID` and `THREADS_APP_SECRET` as a matching pair for the Meta app that contains the Threads API use case, requested permissions, and tester roles. A tester invite accepted on another Meta app does not authorize this app; a mismatched app ID can still produce error `1349245`. Instagram Tester is a separate role and does not authorize Threads OAuth. For development-mode testing, add each Threads profile as a **Threads Tester** in App roles and accept its invite from that profile’s Threads **Website permissions** (`https://www.threads.com/settings/account`). Then authorize the app through Postiz OAuth. See [Meta Threads API setup](https://developers.facebook.com/documentation/threads/get-started).
+`THREADS_APP_ID` and `THREADS_APP_SECRET` must be the **Threads App ID** and its matching **Threads app secret**, not the parent Meta App ID and App Secret. Meta explicitly documents that Threads API implementations use this separate pair. The Postiz provider uses these values as the OAuth `client_id` and token-exchange secret. For the current `Postiz Standalone` Meta app (`980590060876142`), Meta Basic Settings shows Threads App ID `4642930025975524`; copy the value from that Threads-specific field and its adjacent Threads app secret into Coolify. Never put either secret in Git, shell history, or chat.
+
+A tester invite accepted on another Meta app does not authorize this app; a mismatched Threads App ID can still produce error `1349245`. Instagram Tester is a separate role and does not authorize Threads OAuth. Add each Threads profile as a **Threads Tester** in App roles and accept its invite from that profile’s Threads **Website permissions** (`https://www.threads.com/settings/website_permissions`). Then authorize the profile through Postiz OAuth. See [Meta Threads API setup](https://developers.facebook.com/documentation/threads/get-started).
+
+Verified 2026-12-06: Threads API use case is saved, and `threads_basic`, `threads_content_publish`, `threads_manage_replies`, and `threads_manage_insights` are Ready for testing. `deadvarnish` accepted its Threads Tester invite; `bodiqo.health` and `musclemanualmagazine` remain Pending. No Threads profile is connected in Postiz yet. After both pending profiles accept and the Coolify credential pair is corrected, redeploy the existing Postiz service and connect the three profiles from the Threads integration page.
 
 ## Instagram account types and API access
 
@@ -63,6 +67,39 @@ Configure `THREADS_APP_ID` and `THREADS_APP_SECRET` as a matching pair for the M
 - **Review status:** Meta lists the Standalone scopes as Ready for testing. Production access for accounts outside app roles requires Meta advanced access/review. Configured OAuth scopes do not by themselves mean Postiz implements a DM inbox, comment moderation UI, or webhook handling; verify each Postiz feature before relying on it.
 
 LinkedIn Pages use a separate Community Management app from LinkedIn Personal. Page OAuth uses its own client variables and organization scopes; Personal-only Share scopes stay on the existing Personal app. Community Management product approval is required. Verify real authorization, drafts, media settings and publishing before claiming completion.
+
+## Current social connections and approvals
+
+The latest authenticated integration inventory (2026-12-06) returned nine enabled channels:
+
+- **BODIQO:** Facebook Page, Instagram (`bodiqo.health`, Facebook Login), YouTube (`@bodiqo`).
+- **Muscle Manual:** Facebook Page, Instagram (`musclemanualmagazine`, Facebook Login), YouTube.
+- **Deadvarnish:** Instagram Standalone (`Dead Varnish | Living Art`), YouTube (`@deadvarnish`).
+- **Personal LinkedIn:** connected.
+
+These integrations remain connected. No additional Instagram Standalone connection is outstanding: BODIQO and Muscle Manual are already connected through Facebook Login, and Deadvarnish Standalone is connected. Do not reconnect working channels. Resolve integration IDs at runtime with `postiz integrations:list`; IDs are not stable documentation values.
+
+LinkedIn Community Management API for the dedicated Page Publisher app still shows **Review in progress**; Share on LinkedIn still shows **Request access**. No BODIQO or Muscle Manual Company Page integration is available until LinkedIn grants access and organization permissions.
+
+Reddit emailed the BODIQO support address on 2026-12-05 confirming receipt of the Data API access request and stating it will be reviewed if it meets eligibility criteria. No approval decision or Reddit integration is present. Defer until Reddit responds.
+
+## Official CLI and MCP publishing access
+
+The official Postiz CLI package `postiz@2.1.0` is installed globally on the founder’s Windows account. `POSTIZ_API_URL` is set in that user environment to `https://postiz.bodiqo.com/api`. `POSTIZ_API_KEY` is not set there yet, so CLI requests are not authenticated. The self-hosted MCP endpoint is `https://postiz.bodiqo.com/api/mcp`; a read-only unauthenticated request returns `Missing Authorization header`, confirming that the route is reachable.
+
+Codex has the official streamable-HTTP MCP server configured at that endpoint with `POSTIZ_API_KEY` as its bearer-token environment variable. The API key is not stored in the Codex config. To activate CLI and MCP, use the existing key from Postiz Settings → Developers → Public API; do not generate a replacement. Run `work/configure-postiz-api-key.ps1` in PowerShell to enter the key without echoing it or placing it in shell history. Restart Codex after that so its server process inherits the user environment.
+
+The [official CLI](https://docs.postiz.com/cli/introduction) supports channel discovery, provider settings schemas, media upload, drafts, scheduling, analytics, and JSON output. `postiz upload <file>` accepts one file per call; batch uploads mean repeating that command. A post can carry multiple uploaded media URLs with `-m`, and captions use `-c`. Use `postiz integrations:settings <id>` to obtain each channel’s settings schema before setting provider-specific options. The CLI’s `posts:create` requires an ISO-8601 `-s` date even for `-t draft`.
+
+Reusable agent workflow:
+
+1. Run `postiz integrations:list` and map each returned integration ID to its provider, profile, and brand. Do not guess or hard-code IDs.
+2. Upload each media file using `postiz upload <path>` and capture its returned `path`; repeat once per file. Wait for media processing before using adjusted media.
+3. Ask for caption, brand, destination, and intended time. Read `postiz integrations:settings <id>` for platform limits and settings. Create a draft first with `postiz posts:create -c "<caption>" -m "<media-url>" -i "<integration-id>" -s "<intended-time-ISO8601>" -t draft`.
+4. Review the draft in Postiz. Schedule only after approval using the same command with `-t schedule` and the approved UTC time. Immediate publishing requires separate explicit approval; never use a public test post.
+5. Read channel or post results with `postiz analytics:platform <integration-id> -d 7` or `postiz analytics:post <post-id>` where the provider supplies metrics.
+
+The [official MCP](https://docs.postiz.com/mcp/introduction) documents integration discovery/schema, media, draft/schedule/publish, and analytics tools. Its tool inventory has not yet been authenticated against this deployment because `POSTIZ_API_KEY` is absent. MCP cannot read/reply to comments or manage DMs. The official CLI currently exposes one-file upload and has no `media:status` command in `postiz@2.1.0`; use Postiz’s media library/UI to confirm processing if needed. No public upload, draft, schedule, or post was created during this verification.
 
 ## v2.26.1 publishing and API capability boundaries
 
@@ -79,4 +116,4 @@ Provider behavior below was checked against the official Postiz `v2.26.1` tag. O
 | Comments and messaging | Facebook and Instagram providers define automation actions for comment replies and private replies/DMs to commenters. | These are automation actions, not a general inbox. Public API exposes no comment or messaging endpoints; granted Meta scopes alone do not create inbox functionality. |
 | Threads | Provider supports publishing, replies, and insights. | No Threads inbox/DM endpoint is exposed by the public API. |
 
-Postiz public API exposes settings and attachment updates, but not an edit endpoint for published post text or a documented post-publish cover/thumbnail editor. Existing public content was not modified during capability verification.
+Postiz public API exposes settings and attachment updates, but not an edit endpoint for published post text or a documented post-publish cover/thumbnail editor. Instagram Reel covers can be selected when publishing, but the inspected browser editor for an existing Reel exposed no cover control. YouTube Studio exposes a Thumbnail control for an existing published video; this native browser path can update it, while Postiz’s public API has no existing-post thumbnail action. No existing content was modified.
