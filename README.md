@@ -57,7 +57,7 @@ Configure OAuth values only in Coolify runtime settings, never in Git. Empty opt
 
 A tester invite accepted on another Meta app does not authorize this app; a mismatched Threads App ID can still produce error `1349245`. Instagram Tester is a separate role and does not authorize Threads OAuth. Add each Threads profile as a **Threads Tester** in App roles and accept its invite from that profile’s Threads **Website permissions** (`https://www.threads.com/settings/website_permissions`). Then authorize the profile through Postiz OAuth. See [Meta Threads API setup](https://developers.facebook.com/documentation/threads/get-started).
 
-Verified 2026-12-06: Threads API use case is saved, and `threads_basic`, `threads_content_publish`, `threads_manage_replies`, and `threads_manage_insights` are Ready for testing. `deadvarnish` accepted its Threads Tester invite; `bodiqo.health` and `musclemanualmagazine` remain Pending. No Threads profile is connected in Postiz yet. After both pending profiles accept and the Coolify credential pair is corrected, redeploy the existing Postiz service and connect the three profiles from the Threads integration page.
+Verified 2026-12-06: Threads API use case is saved, and `threads_basic`, `threads_content_publish`, `threads_manage_replies`, and `threads_manage_insights` are Ready for testing. Founder added the three Threads profiles as testers and is accepting each invite while connecting it. Coolify now has the matching Threads-specific App ID/secret pair; deployment `wcl9yadptbqmqk7fyyk4nfpx` completed from `4e15aa1` (Postiz v2.26.1). Postiz’s calendar loaded after its healthcheck startup, and runtime logs reported the database schema in sync. The existing nine channels remained visible. No Threads profile had connected at verification time; founder will authorize each profile through Postiz OAuth after accepting its invite.
 
 ## Instagram account types and API access
 
@@ -78,6 +78,8 @@ The latest authenticated integration inventory (2026-12-06) returned nine enable
 - **Personal LinkedIn:** connected.
 
 These integrations remain connected. No additional Instagram Standalone connection is outstanding: BODIQO and Muscle Manual are already connected through Facebook Login, and Deadvarnish Standalone is connected. Do not reconnect working channels. Resolve integration IDs at runtime with `postiz integrations:list`; IDs are not stable documentation values.
+
+Post-deployment UI verification on 2026-12-06 showed the same nine channels in Postiz Calendar: the three Facebook/Instagram brand pairs, Deadvarnish Instagram Standalone, personal LinkedIn, and three YouTube channels. Postiz returned successfully after the Coolify deployment’s healthcheck startup.
 
 LinkedIn Community Management API for the dedicated Page Publisher app still shows **Review in progress**; Share on LinkedIn still shows **Request access**. No BODIQO or Muscle Manual Company Page integration is available until LinkedIn grants access and organization permissions.
 
