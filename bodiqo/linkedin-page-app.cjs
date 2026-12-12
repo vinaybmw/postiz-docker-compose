@@ -1,20 +1,21 @@
 'use strict';
 // Keep LinkedIn Page OAuth isolated from the existing Personal LinkedIn app.
-// The Community Management API app owns organization scopes; use OIDC profile
-// lookup and avoid Personal-only Share scopes and retired r_basicprofile.
+// The Community Management API app owns organization scopes. Its product cannot
+// be combined with LinkedIn OIDC, so use the app-authorized basic-profile scope.
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = process.argv[2] || '/app';
-const MARKER = '/* bodiqo-linkedin-page-app */';
+const MARKER = '/* bodiqo-linkedin-page-app-basic-profile */';
 const SKIP_DIRS = new Set(['node_modules', '.next', '.git', '.pnpm-store']);
 const REQUIRED_SCOPES = [
-  'openid',
-  'profile',
+  'r_basicprofile',
   'rw_organization_admin',
   'w_organization_social',
   'r_organization_social',
 ];
+const PROFILE_URL =
+  'https://api.linkedin.com/v2/me?projection=(id,localizedFirstName,localizedLastName,vanityName)';
 
 function findProviders(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -83,12 +84,31 @@ for (const file of files) {
   src = src.replace(idRe, 'process.env.LINKEDIN_PAGE_CLIENT_ID');
   src = src.replace(secretRe, 'process.env.LINKEDIN_PAGE_CLIENT_SECRET');
   src = src.replace(scopesRe, `this.scopes = ${JSON.stringify(REQUIRED_SCOPES)};`);
-  const legacyProfileHits = (src.match(/https:\/\/api\.linkedin\.com\/v2\/me/g) || []).length;
-  src = src.replace(/(['"])https:\/\/api\.linkedin\.com\/v2\/me\1/g, "'https://api.linkedin.com/v2/userinfo'");
-  if (legacyProfileHits && src.includes('https://api.linkedin.com/v2/me')) {
-    console.error(`[linkedin-page-app] could not remove legacy profile endpoint in ${rel}`);
+
+  src = src.replace(/https:\/\/api\.linkedin\.com\/v2\/userinfo/g, 'https://api.linkedin.com/v2/me');
+  src = src.replace(
+    /https:\/\/api\.linkedin\.com\/v2\/me(?!\?projection=\(id,localizedFirstName,localizedLastName,vanityName\))/g,
+    PROFILE_URL,
+  );
+
+  const profileRe =
+    /const \{\s*name,\s*sub: id,\s*picture,?\s*\} = await \(await fetch\('https:\/\/api\.linkedin\.com\/v2\/me\?projection=\(id,localizedFirstName,localizedLastName,vanityName\)', \{[\s\S]*?\}\)\)\.json\(\);/g;
+  const profileMatches = [...src.matchAll(profileRe)];
+  if (profileMatches.length !== 2) {
+    console.error(`[linkedin-page-app] expected two basic-profile lookups in ${rel}, found ${profileMatches.length}`);
     process.exit(1);
   }
+  src = src.replace(
+    profileRe,
+    `const { id, localizedFirstName, localizedLastName } = await (await fetch('${PROFILE_URL}', {
+            headers: {
+                Authorization: \`Bearer \${accessToken}\`,
+            },
+        })).json();
+        const name = [localizedFirstName, localizedLastName].filter(Boolean).join(' ');
+        const picture = undefined;`,
+  );
+
   fs.writeFileSync(file, MARKER + '\n' + src);
   console.log('[linkedin-page-app] patched ' + rel);
 }

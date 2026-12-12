@@ -43,7 +43,7 @@ Configure OAuth values only in Coolify runtime settings, never in Git. Empty opt
 | Channel | Redirect URI | Configuration |
 |---|---|---|
 | LinkedIn Personal | https://postiz.bodiqo.com/integrations/social/linkedin | LINKEDIN_CLIENT_ID / LINKEDIN_CLIENT_SECRET |
-| LinkedIn Pages | https://postiz.bodiqo.com/integrations/social/linkedin-page | Dedicated Community Management app: LINKEDIN_PAGE_CLIENT_ID / LINKEDIN_PAGE_CLIENT_SECRET; organization permissions and product access required |
+| LinkedIn Pages | https://postiz.bodiqo.com/integrations/social/linkedin-page | Dedicated Community Management app: LINKEDIN_PAGE_CLIENT_ID / LINKEDIN_PAGE_CLIENT_SECRET; basic-profile and organization scopes required |
 | Facebook Pages | https://postiz.bodiqo.com/integrations/social/facebook | FACEBOOK_APP_ID / FACEBOOK_APP_SECRET |
 | Instagram (Facebook Business) | https://postiz.bodiqo.com/integrations/social/instagram | Same Facebook credentials |
 | Instagram (Standalone) | https://postiz.bodiqo.com/integrations/social/instagram-standalone | INSTAGRAM_APP_ID / INSTAGRAM_APP_SECRET |
@@ -68,7 +68,7 @@ Historical callback diagnosis: Meta authorization returned to Postiz; the callba
 - **Personal consumer accounts:** Meta's publishing APIs do not support them. Switch account to Creator or Business to connect through either professional-account path.
 - **Review status:** Meta lists the Standalone scopes as Ready for testing. Production access for accounts outside app roles requires Meta advanced access/review. Configured OAuth scopes do not by themselves mean Postiz implements a DM inbox, comment moderation UI, or webhook handling; verify each Postiz feature before relying on it.
 
-LinkedIn Pages use a separate Community Management app from LinkedIn Personal. Page OAuth uses its own client variables and organization scopes; Personal-only Share scopes stay on the existing Personal app. Community Management product approval is required. Verify real authorization, drafts, media settings and publishing before claiming completion.
+LinkedIn Pages use a separate Community Management app from LinkedIn Personal. Page OAuth uses its own client variables and organization scopes; Personal-only Share scopes stay on the existing Personal app. LinkedIn's Community Management API Development Tier can authorize organization scopes for testing. Page OAuth uses the basic-profile endpoint; the app's Community Management product cannot be combined with LinkedIn OpenID Connect. Verify real authorization, drafts, media settings and publishing before claiming completion.
 
 ## Current social connections and approvals
 
@@ -83,7 +83,7 @@ These integrations remain connected. No additional Instagram Standalone connecti
 
 Post-deployment UI verification on 2026-12-06 showed the same nine channels in Postiz Calendar: the three Facebook/Instagram brand pairs, Deadvarnish Instagram Standalone, personal LinkedIn, and three YouTube channels. Postiz returned successfully after the Coolify deployment’s healthcheck startup.
 
-LinkedIn Community Management API for the dedicated Page Publisher app still shows **Review in progress**; Share on LinkedIn still shows **Request access**. No BODIQO or Muscle Manual Company Page integration is available until LinkedIn grants access and organization permissions.
+On 2026-12-12 LinkedIn showed **Community Management API — Development Tier** for the dedicated Page Publisher app, with a **Request upgrade** option. LinkedIn blocked adding OpenID Connect because the existing Community Management product must be the app's only product. The repo overlay now requests `r_basicprofile` plus organization scopes and reads member identity through `/v2/me`; this patch is not live until deployed. Postiz still has only personal LinkedIn connected; verify both Company Pages after deployment. Standard-tier upgrade remains optional for this tester connection and required only if LinkedIn denies the Page admins' development-tier access.
 
 Reddit emailed the BODIQO support address on 2026-12-05 confirming receipt of the Data API access request and stating it will be reviewed if it meets eligibility criteria. No approval decision or Reddit integration is present. Defer until Reddit responds.
 
