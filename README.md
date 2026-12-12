@@ -59,7 +59,7 @@ Configure OAuth values only in Coolify runtime settings, never in Git. Empty opt
 
 A tester invite accepted on another Meta app does not authorize this app; a mismatched Threads App ID can still produce error `1349245`. Instagram Tester is a separate role and does not authorize Threads OAuth. Add each Threads profile as a **Threads Tester** in App roles and accept its invite from that profile’s Threads **Website permissions** (`https://www.threads.com/settings/website_permissions`). Then authorize the profile through Postiz OAuth. See [Meta Threads API setup](https://developers.facebook.com/documentation/threads/get-started).
 
-**Current status (2026-12-06):** the user confirmed Threads connections succeeded after correcting the secret and redeploying; the Threads task is closed. The callback failure below is historical. Do not follow its old instruction to change credentials or redeploy.
+**Current status (2026-12-12):** the user confirmed Threads connections succeeded after correcting the secret and redeploying; the Threads task is closed. BODIQO and Muscle Manual LinkedIn Pages are now connected. The earlier callback failure below is historical. Do not follow its old instruction to change credentials or redeploy.
 
 Historical callback diagnosis: Meta authorization returned to Postiz; the callback page returned HTTP 200, then Postiz’s `social-connect/threads` request returned HTTP 409. Meta token exchange returned OAuth error 101, `Invalid client_secret`. The configured secret did not match the active Threads App ID at that attempt. No token was issued, so granted scopes could not be confirmed. Upstream v2.26.1 logs raw Meta response bodies; never export or paste raw callback logs. No Postiz code patch was required after the user corrected the runtime setting.
 
@@ -70,22 +70,22 @@ Historical callback diagnosis: Meta authorization returned to Postiz; the callba
 - **Personal consumer accounts:** Meta's publishing APIs do not support them. Switch account to Creator or Business to connect through either professional-account path.
 - **Review status:** Meta lists the Standalone scopes as Ready for testing. Production access for accounts outside app roles requires Meta advanced access/review. Configured OAuth scopes do not by themselves mean Postiz implements a DM inbox, comment moderation UI, or webhook handling; verify each Postiz feature before relying on it.
 
-LinkedIn Pages use a separate Community Management app from LinkedIn Personal. Page OAuth uses its own client variables and organization scopes; Personal-only Share scopes stay on the existing Personal app. LinkedIn's Community Management API Development Tier can authorize organization scopes for testing. Page OAuth uses the basic-profile endpoint; the app's Community Management product cannot be combined with LinkedIn OpenID Connect. Verify real authorization, drafts, media settings and publishing before claiming completion.
+LinkedIn Pages use a separate Community Management app from LinkedIn Personal. Page OAuth uses its own client variables and organization scopes; Personal-only Share scopes stay on the existing Personal app. LinkedIn's Community Management API Development Tier can authorize organization scopes for testing. Page OAuth uses the basic-profile endpoint; the app's Community Management product cannot be combined with LinkedIn OpenID Connect. On 2026-12-12, Postiz OAuth connected the BODIQO and Muscle Manual LinkedIn Pages. Draft creation and publishing were not tested. Development Tier remains in place; no upgrade was required for these Page connections.
 
 ## Current social connections and approvals
 
-The latest authenticated integration inventory (2026-12-06) returned nine enabled channels:
+The latest authenticated integration inventory (2026-12-12) returned 13 enabled channels:
 
-- **BODIQO:** Facebook Page, Instagram (`bodiqo.health`, Facebook Login), YouTube (`@bodiqo`).
-- **Muscle Manual:** Facebook Page, Instagram (`musclemanualmagazine`, Facebook Login), YouTube.
-- **Deadvarnish:** Instagram Standalone (`Dead Varnish | Living Art`), YouTube (`@deadvarnish`).
-- **Personal LinkedIn:** connected.
+- **BODIQO:** Facebook Page, Instagram (`bodiqo.health`, Facebook Login), YouTube (`@bodiqo`), Threads (`bodiqo.health`), LinkedIn Page (`Bodiqo`).
+- **Muscle Manual:** Facebook Page, Instagram (`musclemanualmagazine`, Facebook Login), YouTube, LinkedIn Page (`Muscle Manual Magazine`).
+- **Deadvarnish:** Instagram Standalone (`Dead Varnish | Living Art`), YouTube (`@deadvarnish`), Threads (`deadvarnish`).
+- **Personal LinkedIn:** connected as `Vinay Bhambwani`.
 
 These integrations remain connected. No additional Instagram Standalone connection is outstanding: BODIQO and Muscle Manual are already connected through Facebook Login, and Deadvarnish Standalone is connected. Do not reconnect working channels. Resolve integration IDs at runtime with `postiz integrations:list`; IDs are not stable documentation values.
 
-Post-deployment UI verification on 2026-12-06 showed the same nine channels in Postiz Calendar: the three Facebook/Instagram brand pairs, Deadvarnish Instagram Standalone, personal LinkedIn, and three YouTube channels. Postiz returned successfully after the Coolify deployment’s healthcheck startup.
+Post-deployment MCP verification on 2026-12-12 returned all 13 channels above. Coolify deployment `f8e6d3f` completed with healthy Postiz and Temporal containers. Temporal now binds on all interfaces, advertises its reserved `172.30.0.2` address, and uses a dynamic IP range that excludes that reservation.
 
-On 2026-12-12 LinkedIn showed **Community Management API — Development Tier** for the dedicated Page Publisher app, with a **Request upgrade** option. LinkedIn blocked adding OpenID Connect because the existing Community Management product must be the app's only product. The repo overlay now requests `r_basicprofile` plus organization scopes and reads member identity through `/v2/me`; this patch is not live until deployed. Postiz still has only personal LinkedIn connected; verify both Company Pages after deployment. Standard-tier upgrade remains optional for this tester connection and required only if LinkedIn denies the Page admins' development-tier access.
+On 2026-12-12 LinkedIn showed **Community Management API — Development Tier** for the dedicated Page Publisher app, with a **Request upgrade** option. LinkedIn blocked adding OpenID Connect because the existing Community Management product must be the app's only product. The repo overlay requests `r_basicprofile` plus organization scopes and reads member identity through `/v2/me`; this patch is deployed and both Company Pages are connected. Standard-tier upgrade remains optional unless LinkedIn denies a Page admin's Development Tier access.
 
 Reddit emailed the BODIQO support address on 2026-12-05 confirming receipt of the Data API access request and stating it will be reviewed if it meets eligibility criteria. No approval decision or Reddit integration is present. Defer until Reddit responds.
 
