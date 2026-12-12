@@ -23,7 +23,7 @@ services:
       DATABASE_URL: 'postgresql://postiz-user:postiz-password@postiz-postgres:5432/postiz-db-local'
       REDIS_URL: 'redis://postiz-redis:6379'
       BACKEND_INTERNAL_URL: 'http://localhost:3000'
-      TEMPORAL_ADDRESS: 'temporal:7233'
+      TEMPORAL_ADDRESS: 'temporal-internal:7233'
       TEMPORAL_NAMESPACE: 'default'
 
       IS_GENERAL: 'true'
@@ -261,7 +261,11 @@ services:
       TEMPORAL_NAMESPACE: 'default'
 
     networks:
-      - temporal-network
+      temporal-network:
+        aliases:
+          # Coolify attaches services to its shared network too. Use an
+          # unambiguous alias so health checks and Postiz avoid the Coolify IP.
+          - temporal-internal
 
     expose:
       - '7233'
@@ -278,7 +282,7 @@ services:
         - '--namespace'
         - default
         - '--address'
-        - 'temporal:7233'
+        - 'temporal-internal:7233'
       interval: 15s
       timeout: 10s
       retries: 10

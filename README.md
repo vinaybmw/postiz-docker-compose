@@ -38,6 +38,8 @@ Open your website on https://localhost:4007
 
 Canonical deployment source: this repository, branch `main`. Reuse existing Coolify application and named volumes. Target is pinned v2.26.1 with existing boot wrapper, healthcheck and personal LinkedIn compatibility patch. Before deploying, verify patch against actual image, check upstream boot compatibility, retain current image and validated database recovery dump, and preserve existing JWT and OAuth secrets. Do not create a new application or regenerate secrets. Build must pass before replacing the running instance. Schema changes may require database recovery; image rollback alone is not sufficient.
 
+Coolify adds a shared network to Compose services. The Temporal server is also attached to its own network, so its built-in `temporal` alias can resolve to the non-listening shared-network IP from the Temporal container itself. Keep Postiz and the Temporal namespace health check on the explicit `temporal-internal:7233` alias declared only on `temporal-network`.
+
 Configure OAuth values only in Coolify runtime settings, never in Git. Empty optional values leave unconfigured channels unavailable. Callbacks below are from v2.26.1 provider source. Provider permissions and app review requirements still apply.
 
 | Channel | Redirect URI | Configuration |
